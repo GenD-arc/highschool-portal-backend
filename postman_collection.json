@@ -1,0 +1,389 @@
+{
+  "info": {
+    "name": "High School Portal API",
+    "description": "Complete API collection for High School Portal Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@mseuf.edu.ph\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Update Password",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"newpassword456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/update-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "update-password"]
+            }
+          }
+        },
+        {
+          "name": "Register User (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@mseuf.edu.ph\",\n  \"password\": \"password123\",\n  \"role\": \"Student\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Students",
+      "item": [
+        {
+          "name": "Get All Students",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/students?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["students"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "yearlevel",
+                  "value": "7",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "Juan",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Single Student",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/students/SID-001",
+              "host": ["{{base_url}}"],
+              "path": ["students", "SID-001"]
+            }
+          }
+        },
+        {
+          "name": "Create Student (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fname\": \"Test\",\n  \"lname\": \"Student\",\n  \"mname\": \"Middle\",\n  \"email\": \"test.student@mseuf.edu.ph\",\n  \"password\": \"password123\",\n  \"gender\": \"Male\",\n  \"date_of_birth\": \"2010-01-15\",\n  \"yearlevel\": \"7\",\n  \"section_id\": 1,\n  \"position\": \"JHS\",\n  \"status_enroll\": \"Enrolled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/students",
+              "host": ["{{base_url}}"],
+              "path": ["students"]
+            }
+          }
+        },
+        {
+          "name": "Update Student (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fname\": \"Updated\",\n  \"yearlevel\": \"8\",\n  \"section_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/students/SID-001",
+              "host": ["{{base_url}}"],
+              "path": ["students", "SID-001"]
+            }
+          }
+        },
+        {
+          "name": "Get Student Grades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/students/SID-001/grades?school_year=2023-2024",
+              "host": ["{{base_url}}"],
+              "path": ["students", "SID-001", "grades"],
+              "query": [
+                {
+                  "key": "school_year",
+                  "value": "2023-2024"
+                },
+                {
+                  "key": "yearlevel",
+                  "value": "7",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Student Achievements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/students/SID-001/achievements?school_year=2023-2024",
+              "host": ["{{base_url}}"],
+              "path": ["students", "SID-001", "achievements"],
+              "query": [
+                {
+                  "key": "school_year",
+                  "value": "2023-2024"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Students by Section",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/students/section/1",
+              "host": ["{{base_url}}"],
+              "path": ["students", "section", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grades",
+      "item": [
+        {
+          "name": "Submit Grades",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sub_code\": \"MATH7\",\n  \"section_id\": 1,\n  \"period_id\": 1,\n  \"school_year\": \"2024-2025\",\n  \"grades\": [\n    {\n      \"user_id\": \"SID-001\",\n      \"final_grade\": 95.5,\n      \"remarks\": \"Passed\"\n    },\n    {\n      \"user_id\": \"SID-002\",\n      \"final_grade\": 88.0,\n      \"remarks\": \"Passed\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/grades/submit",
+              "host": ["{{base_url}}"],
+              "path": ["grades", "submit"]
+            }
+          }
+        },
+        {
+          "name": "Get Grades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/grades?sub_code=MATH7&section_id=1&period_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["grades"],
+              "query": [
+                {
+                  "key": "sub_code",
+                  "value": "MATH7"
+                },
+                {
+                  "key": "section_id",
+                  "value": "1"
+                },
+                {
+                  "key": "period_id",
+                  "value": "1"
+                },
+                {
+                  "key": "school_year",
+                  "value": "2024-2025",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Grade",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"final_grade\": 96.0,\n  \"remarks\": \"Excellent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/grades/1",
+              "host": ["{{base_url}}"],
+              "path": ["grades", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Submissions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/grades/submissions?school_year=2024-2025",
+              "host": ["{{base_url}}"],
+              "path": ["grades", "submissions"],
+              "query": [
+                {
+                  "key": "school_year",
+                  "value": "2024-2025"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Enable Grade Edit (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/grades/submissions/1/enable-edit",
+              "host": ["{{base_url}}"],
+              "path": ["grades", "submissions", "1", "enable-edit"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
