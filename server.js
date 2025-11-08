@@ -18,10 +18,6 @@ const teacherRoutes = require('./src/routes/teacher.routes');
 const adviserRoutes = require('./src/routes/adviser.routes');
 const adminRoutes = require('./src/routes/admin.routes');
 const gradeRoutes = require('./src/routes/grade.routes');
-const sectionRoutes = require('./src/routes/section.routes');
-const subjectRoutes = require('./src/routes/subject.routes');
-const schoolYearRoutes = require('./src/routes/schoolYear.routes');
-const gradingPeriodRoutes = require('./src/routes/gradingPeriod.routes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -65,6 +61,23 @@ app.get('/health', (req, res) => {
   });
 });
 
+// API info endpoint
+app.get(`/api/${API_VERSION}`, (req, res) => {
+  res.status(200).json({
+    message: 'High School Grading Portal API',
+    version: API_VERSION,
+    endpoints: {
+      auth: `/api/${API_VERSION}/auth`,
+      students: `/api/${API_VERSION}/students`,
+      teachers: `/api/${API_VERSION}/teachers`,
+      advisers: `/api/${API_VERSION}/advisers`,
+      admin: `/api/${API_VERSION}/admin`,
+      grades: `/api/${API_VERSION}/grades`
+    },
+    documentation: 'See README.md for full API documentation'
+  });
+});
+
 // API routes
 app.use(`/api/${API_VERSION}/auth`, authRoutes);
 app.use(`/api/${API_VERSION}/students`, studentRoutes);
@@ -72,10 +85,6 @@ app.use(`/api/${API_VERSION}/teachers`, teacherRoutes);
 app.use(`/api/${API_VERSION}/advisers`, adviserRoutes);
 app.use(`/api/${API_VERSION}/admin`, adminRoutes);
 app.use(`/api/${API_VERSION}/grades`, gradeRoutes);
-app.use(`/api/${API_VERSION}/sections`, sectionRoutes);
-app.use(`/api/${API_VERSION}/subjects`, subjectRoutes);
-app.use(`/api/${API_VERSION}/school-years`, schoolYearRoutes);
-app.use(`/api/${API_VERSION}/grading-periods`, gradingPeriodRoutes);
 
 // Error handling middleware (must be last)
 app.use(notFound);
@@ -90,6 +99,13 @@ db.getConnection()
     app.listen(PORT, () => {
       logger.info(`Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
       logger.info(`API available at http://localhost:${PORT}/api/${API_VERSION}`);
+      logger.info('Available routes:');
+      logger.info(`  - Authentication: /api/${API_VERSION}/auth`);
+      logger.info(`  - Students: /api/${API_VERSION}/students`);
+      logger.info(`  - Teachers: /api/${API_VERSION}/teachers`);
+      logger.info(`  - Advisers: /api/${API_VERSION}/advisers`);
+      logger.info(`  - Admin: /api/${API_VERSION}/admin`);
+      logger.info(`  - Grades: /api/${API_VERSION}/grades`);
     });
   })
   .catch(err => {
@@ -101,6 +117,14 @@ db.getConnection()
 process.on('unhandledRejection', (err) => {
   logger.error('UNHANDLED REJECTION! Shutting down...', err);
   process.exit(1);
+});
+
+// Graceful shutdown
+process.on('SIGTERM', () => {
+  logger.info('SIGTERM received. Shutting down gracefully...');
+  server.close(() => {
+    logger.info('Process terminated');
+  });
 });
 
 module.exports = app;

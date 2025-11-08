@@ -1,46 +1,133 @@
 const express = require('express');
 const router = express.Router();
-const {
-  submitGrades,
-  getGrades,
-  updateGrade,
-  deleteGrade,
-  getSubmissions,
-  enableGradeEdit
-} = require('../controllers/gradeController');
+const gradeController = require('../controllers/grade.controller');
 const { protect, authorize } = require('../middleware/auth');
-const { gradeSubmissionValidation, validate } = require('../middleware/validators');
+const { validate } = require('../middleware/validation');
+const Joi = require('joi');
+
+// Validation schemas
+const submitGradesSchema = Joi.object({
+  sub_code: Joi.string().required(),
+  section_id: Joi.number().integer().required(),
+  school_year: Joi.string().pattern(/^\d{4}-\d{4}$/).required(),
+  period_id: Joi.number().integer().required(),
+  grades: Joi.array().items(
+    Joi.object({
+      user_id: Joi.string().required(),
+      final_grade: Joi.number().min(0).max(100).required(),
+      remarks: Joi.string().optional()
+    })
+  ).min(1).required()
+});
+
+const updateGradeSchema = Joi.object({
+  final_grade: Joi.number().min(0).max(100).required(),
+  remarks: Joi.string().optional()
+});
+
+const recalculateAchievementsSchema = Joi.object({
+  section_id: Joi.number().integer().required(),
+  school_year: Joi.string().pattern(/^\d{4}-\d{4}$/).required(),
+  period_id: Joi.number().integer().required()
+});
 
 // All routes require authentication
 router.use(protect);
 
-// Grade viewing - accessible by teachers, advisers, and admins
-router.get('/', authorize('Teacher', 'Adviser', 'Admin'), getGrades);
+// ==================== TEACHER ROUTES ====================
 
-// Grade submissions - accessible by teachers and advisers
-router.post(
-  '/submit',
-  authorize('Teacher', 'Adviser'),
-  gradeSubmissionValidation,
-  validate,
-  submitGrades
-);
-
+// Get teacher's assigned subjects and sections
 router.get(
-  '/submissions',
-  authorize('Teacher', 'Adviser', 'Admin'),
-  getSubmissions
+  '/teacher/assignments',
+  authorize('Teacher', 'Adviser'),
+  gradeController.getTeacherAssignments
 );
 
-// Grade updates - teachers can update their own, admins can update any
-router.put('/:gradeId', authorize('Teacher', 'Adviser', 'Admin'), updateGrade);
+// Get students in a section for grading
+router.get(
+  '/teacher/students',
+  authorize('Teacher', 'Adviser'),
+  gradeController.getStudentsForGrading
+);
 
-// Admin-only routes
-router.delete('/:gradeId', authorize('Admin'), deleteGrade);
-router.put(
-  '/submissions/:submissionId/enable-edit',
+// Check if can submit grades
+router.get(
+  '/teacher/can-submit',
+  authorize('Teacher', 'Adviser'),
+  gradeController.checkCanSubmitGrades
+);
+
+// Submit grades
+router.post(
+  '/teacher/submit',
+  authorize('Teacher', 'Adviser'),
+  validate(submitGradesSchema),
+  gradeController.submitGrades
+);
+
+// Get submission history
+router.get(
+  '/teacher/submissions',
+  authorize('Teacher', 'Adviser'),
+  gradeController.getSubmissionHistory
+);
+
+// ==================== ADMIN ROUTES ====================
+
+// Get all grades with filters
+router.get(
+  '/admin/all',
   authorize('Admin'),
-  enableGradeEdit
+  gradeController.getAllGrades
+);
+
+// Update a single grade
+router.put(
+  '/admin/:gradeId',
+  authorize('Admin'),
+  validate(updateGradeSchema),
+  gradeController.updateGrade
+);
+
+// Delete a grade
+router.delete(
+  '/admin/:gradeId',
+  authorize('Admin'),
+  gradeController.deleteGrade
+);
+
+// Recalculate achievements for a section
+router.post(
+  '/admin/recalculate-achievements',
+  authorize('Admin'),
+  validate(recalculateAchievementsSchema),
+  gradeController.recalculateAchievements
+);
+
+// Get grade statistics
+router.get(
+  '/admin/statistics',
+  authorize('Admin'),
+  gradeController.getGradeStatistics
+);
+
+// ==================== ADVISER ROUTES ====================
+
+// Get section grades summary
+router.get(
+  '/section/:sectionId/summary',
+  authorize('Adviser', 'Admin'),
+  gradeController.getSectionGradesSummary
+);
+
+// ==================== STUDENT/GENERAL ROUTES ====================
+
+// Get grades for a specific student
+// Students can view their own, Admin/Adviser can view any
+router.get(
+  '/student/:studentId',
+  authorize('Student', 'Teacher', 'Adviser', 'Admin'),
+  gradeController.getStudentGrades
 );
 
 module.exports = router;
